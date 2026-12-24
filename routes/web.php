@@ -16,7 +16,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [A\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [A\DashboardController::class, 'index'])->name('dashboard');
         Route::get('search', A\SearchController::class)->name('search');
-
+       
         Route::resource('projects', A\ProjectController::class)->except('show');
         Route::resource('posts', A\PostController::class)->except('show');
         Route::resource('categories', A\CategoryController::class)->except('show');

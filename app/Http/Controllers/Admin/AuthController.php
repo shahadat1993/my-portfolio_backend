@@ -15,14 +15,25 @@ class AuthController extends Controller
     }
 
     public function login(Request $r)
-    {
-        $cred = $r->validate(['email' => 'required|email', 'password' => 'required']);
-        if (Auth::attempt($cred + ['is_admin' => true], $r->boolean('remember'))) {
-            $r->session()->regenerate();
-            return redirect()->intended(route('admin.dashboard'));
-        }
-        return back()->withErrors(['email' => 'These credentials do not match an admin account.'])->onlyInput('email');
+{
+    $cred = $r->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+
+    $user = \App\Models\User::where('email', $cred['email'])->first();
+
+    if ($user && (bool) $user->is_admin && \Illuminate\Support\Facades\Hash::check($cred['password'], $user->password)) {
+        \Illuminate\Support\Facades\Auth::login($user, $r->boolean('remember'));
+        $r->session()->regenerate();
+
+        return redirect()->intended(route('admin.dashboard'));
     }
+
+    return back()->withErrors([
+        'email' => 'These credentials do not match an admin account.',
+    ])->onlyInput('email');
+}
 
     public function logout(Request $r)
     {
